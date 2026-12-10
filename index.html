@@ -143,6 +143,7 @@ a.ver .fl{margin-left:auto;color:var(--ac);font-size:20px}
 .reparto{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
 .reparto::-webkit-scrollbar{display:none}
 .reparto div{width:76px;flex:none;font-size:11.5px;line-height:1.25}
+.reparto button em{font-style:normal;color:var(--mut);display:block}
 .reparto img,.reparto i{width:76px;height:76px;border-radius:38px;object-fit:cover;background:var(--card2);margin-bottom:5px;display:block}
 .reparto em{font-style:normal;color:var(--mut);display:block}
 .trailer{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--tx);font-weight:600;font-size:14px}
@@ -165,6 +166,20 @@ a.ver .fl{margin-left:auto;color:var(--ac);font-size:20px}
 .provs input{width:22px;height:22px;accent-color:var(--ac);margin-left:auto;flex:none}
 .fila-bot{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
+/* Personas */
+.pers{display:flex;gap:12px;overflow-x:auto;padding:0 16px 6px;scrollbar-width:none}
+.pers::-webkit-scrollbar{display:none}
+.per{flex:none;width:84px;background:none;border:none;padding:0;color:var(--tx);text-align:center;font-weight:600;font-size:12.5px;line-height:1.25}
+.per img,.per i{width:84px;height:84px;border-radius:42px;object-fit:cover;background:var(--card2);display:flex;align-items:center;justify-content:center;margin-bottom:6px;font-style:normal;font-size:26px;color:var(--mut);font-weight:700}
+.per em{display:block;font-style:normal;font-weight:500;color:var(--mut);font-size:11.5px;margin-top:1px}
+.reparto button{width:76px;flex:none;font-size:11.5px;line-height:1.25;background:none;border:none;padding:0;color:var(--tx);text-align:left;font-weight:500}
+.pcab{display:flex;gap:14px;align-items:center;padding:calc(58px + var(--sat)) 16px 0}
+.pcab img,.pcab i{width:104px;height:104px;border-radius:52px;object-fit:cover;background:var(--card2);flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;color:var(--mut);font-weight:700}
+.pcab h2{font:700 23px/1.15 Georgia,serif}
+.bio{font-size:14.5px;line-height:1.55;color:#ddd5cc;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.bio.abierta{display:block}
+.capa .atras{position:fixed;top:calc(10px + var(--sat));left:12px;z-index:3;width:38px;height:38px;border-radius:19px;background:rgba(0,0,0,.6);border:none;color:#fff;display:flex;align-items:center;justify-content:center}
+.capa .atras svg{width:22px;height:22px}
 #toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;z-index:80;background:#f4eee7;color:#16120e;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;max-width:90vw;text-align:center;pointer-events:none}
 #toast.ver{opacity:1;transform:translateX(-50%)}
 .oculto{display:none!important}
@@ -187,7 +202,7 @@ a.ver .fl{margin-left:auto;color:var(--ac);font-size:20px}
   <button data-v="noticias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-4 0M8 9h5M8 13h5M8 17h3"/></svg>Noticias</button>
 </nav>
 
-<div class="capa" id="ficha"><button class="cerrar" data-cerrar="ficha" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="fichaC"></div></div>
+<div class="capa" id="ficha"><button class="atras oculto" id="fAtras" aria-label="Atrás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cerrar" data-cerrar="ficha" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="fichaC"></div></div>
 <div class="capa" id="ajustes"><button class="cerrar" data-cerrar="ajustes" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="ajustesC" class="aj pad" style="padding-top:calc(16px + var(--sat))"></div></div>
 <input type="file" id="fImport" accept="application/json,.json" class="oculto">
 <div id="toast"></div>
@@ -478,11 +493,11 @@ async function masEx(){
 /* ---------- BUSCAR ---------- */
 let bTxt=LS.get('busqueda',''),bT,bGen=0;
 VISTAS.buscar=function(){
-  $('#vista').innerHTML=`<div class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bIn" type="search" placeholder="Película, serie…" value="${esc(bTxt)}" autocomplete="off" enterkeyhint="search"></div><div id="bRes"></div>`;
+  $('#vista').innerHTML=`<div class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bIn" type="search" placeholder="Película, serie, actor, director…" value="${esc(bTxt)}" autocomplete="off" enterkeyhint="search"></div><div id="bRes"></div>`;
   const i=$('#bIn');
   i.oninput=()=>{clearTimeout(bT);bT=setTimeout(()=>buscar(i.value),380)};
   i.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(bT);buscar(i.value);i.blur()}};
-  if(bTxt)buscar(bTxt);else{i.focus();$('#bRes').innerHTML='<div class="vacio">Escribe un título. Primero salen las que están en tus plataformas.</div>'}};
+  if(bTxt)buscar(bTxt);else{i.focus();$('#bRes').innerHTML='<div class="vacio">Busca por título, actor, actriz o director. Primero salen los títulos que están en tus plataformas.</div>'}};
 async function buscar(q){
   q=q.trim();bTxt=q;LS.set('busqueda',q);const g=++bGen;const r=$('#bRes');
   if(q.length<2){r.innerHTML='';return}
@@ -490,14 +505,17 @@ async function buscar(q){
   try{
     const [j1,j2]=await Promise.all([api('/search/multi',{query:q,include_adult:false}),api('/search/multi',{query:q,include_adult:false,page:2}).catch(()=>({results:[]}))]);
     if(g!==bGen)return;
-    const its=[...j1.results,...j2.results].filter(x=>x.media_type==='movie'||x.media_type==='tv').map(x=>norm(x));
-    if(!its.length){r.innerHTML='<div class="vacio">Sin resultados.</div>';return}
+    const vistosB=new Set(),todos=[...j1.results,...j2.results].filter(x=>{const kk=x.media_type+':'+x.id;if(vistosB.has(kk))return false;vistosB.add(kk);return true});
+    const pers=todos.filter(x=>x.media_type==='person'&&(x.profile_path||(x.known_for||[]).length)).slice(0,12);
+    const its=todos.filter(x=>x.media_type==='movie'||x.media_type==='tv').map(x=>norm(x));
+    const htmlPers=pers.length?`<div class="seccion">Personas</div><div class="pers">${pers.map(tarjetaPersona).join('')}</div>`:'';
+    if(!its.length){r.innerHTML=htmlPers||'<div class="vacio">Sin resultados.</div>';return}
     r.innerHTML='<div class="cargando">Mirando en qué plataforma está…</div>';
     const disp=await Promise.all(its.map(it=>dondeEsta(clave(it))));
     if(g!==bGen)return;
     const mias=[],otras=[];
     its.forEach((it,i)=>{const p=(disp[i]||[]).filter(id=>misIds().includes(id));(p.length?mias:otras).push({it,p})});
-    r.innerHTML=(mias.length?`<div class="seccion">En tus plataformas</div><div class="rej">${mias.map(o=>tarjeta(o.it)).join('')}</div>`:'<div class="vacio">Nada de esto está ahora en tus plataformas.</div>')
+    r.innerHTML=htmlPers+(mias.length?`<div class="seccion"${htmlPers?' style="margin-top:16px"':''}>Títulos en tus plataformas</div><div class="rej">${mias.map(o=>tarjeta(o.it)).join('')}</div>`:'<div class="vacio">Nada de esto está ahora en tus plataformas.</div>')
       +(otras.length?`<div class="seccion" style="margin-top:20px">Fuera de tus plataformas</div><div class="rej" id="bOtras">${otras.map(o=>tarjeta(o.it)).join('')}</div>`:'');
     r.querySelectorAll('#bOtras .pc').forEach(b=>b.classList.add('fuera'));
   }catch(e){if(g===bGen)r.innerHTML=`<div class="vacio">${esc(errorTexto(e))}</div>`}}
@@ -520,11 +538,20 @@ VISTAS.lista=function(){
 
 /* ---------- FICHA ---------- */
 let fichaK='';
-async function abrirFicha(k){
+// Dentro de la ficha se puede ir de un título a una persona y a otro título; la flecha vuelve atrás
+let FHIST=[];
+function mostrar(k){
+  const abierta=$('#ficha').classList.contains('ver');
+  if(abierta){if(FHIST[FHIST.length-1]!==k)FHIST.push(k)}else FHIST=[k];
+  pintarHist();abrirCapa('ficha');$('#ficha').scrollTop=0}
+function pintarHist(){const k=FHIST[FHIST.length-1];$('#fAtras').classList.toggle('oculto',FHIST.length<2);
+  if(k.startsWith('p:'))pintarPersona(+k.slice(2));else pintarFicha(k)}
+$('#fAtras').onclick=()=>{if(FHIST.length>1){FHIST.pop();pintarHist();$('#ficha').scrollTop=0}};
+const abrirFicha=k=>mostrar(k),abrirPersona=id=>mostrar('p:'+id);
+async function pintarFicha(k){
   fichaK=k;const [t,id]=k.split(':');const base=ITEMS.get(k)||{t,id:+id,ti:''};
   const c=$('#fichaC');
   c.innerHTML=`<div class="fondo"></div><div class="cab"><div class="po">${base.po?`<img src="${IMG}w342${base.po}" alt="">`:''}</div><div class="dat"><h2>${esc(base.ti)}</h2><div class="meta">Cargando…</div></div></div>`;
-  abrirCapa('ficha');
   let d;
   try{d=await api(`/${t}/${id}`,{append_to_response:'watch/providers,videos,credits,external_ids,recommendations',include_video_language:'es,en,null'})}
   catch(e){if(fichaK===k)c.querySelector('.meta').textContent=errorTexto(e);return}
@@ -546,7 +573,7 @@ async function abrirFicha(k){
   const vid=(d.videos&&d.videos.results||[]).filter(x=>x.site==='YouTube'&&/Trailer|Teaser/.test(x.type));
   const trailer=vid.find(x=>x.iso_639_1==='es')||vid.find(x=>x.type==='Trailer')||vid[0];
   const reparto=(d.credits&&d.credits.cast||[]).slice(0,12);
-  const direc=t==='movie'?(d.credits&&d.credits.crew||[]).filter(x=>x.job==='Director').map(x=>x.name):(d.created_by||[]).map(x=>x.name);
+  const direc=t==='movie'?(d.credits&&d.credits.crew||[]).filter(x=>x.job==='Director'):(d.created_by||[]);
   const recs=(d.recommendations&&d.recommendations.results||[]).map(r=>norm(r,t)).filter(x=>x.po).slice(0,15);
   let prox='';
   if(t==='tv'){
@@ -571,13 +598,61 @@ async function abrirFicha(k){
   ${prox?`<div class="bloque">${prox}</div>`:''}
   ${d.overview?`<div class="bloque"><div class="sinop">${esc(d.overview)}</div></div>`:''}
   <div class="bloque"><div class="tags">${(d.genres||[]).map(g=>`<span>${esc(g.name)}</span>`).join('')}</div>
-    ${direc.length?`<div class="small mut" style="margin-top:10px">${t==='movie'?'Dirección':'Creada por'}: ${esc(direc.slice(0,3).join(', '))}</div>`:''}</div>
+    ${direc.length?`<div class="small mut" style="margin-top:10px">${t==='movie'?'Dirección':'Creada por'}: ${direc.slice(0,3).map(x=>`<a href="#" data-persona="${x.id}">${esc(x.name)}</a>`).join(', ')}</div>`:''}</div>
   ${trailer?`<div class="bloque"><a class="trailer" href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>Ver tráiler${trailer.iso_639_1==='es'?'':' (en inglés)'}</a></div>`:''}
-  ${reparto.length?`<div class="bloque"><h3 style="margin-bottom:10px">Reparto</h3><div class="reparto">${reparto.map(p=>`<div>${p.profile_path?`<img loading="lazy" src="${IMG}w185${p.profile_path}" alt="">`:'<i></i>'}${esc(p.name)}<em>${esc(p.character||'')}</em></div>`).join('')}</div></div>`:''}
+  ${reparto.length?`<div class="bloque"><h3 style="margin-bottom:10px">Reparto</h3><div class="reparto">${reparto.map(p=>`<button data-persona="${p.id}">${p.profile_path?`<img loading="lazy" src="${IMG}w185${p.profile_path}" alt="">`:'<i></i>'}${esc(p.name)}<em>${esc(p.character||'')}</em></button>`).join('')}</div></div>`:''}
   ${recs.length?`<div id="fRecs" data-atenuar>${fila('Si te gusta, prueba','',recs.map(x=>tarjeta(x)).join(''))}</div>`:''}
   <div class="fuente">Datos de TMDB y JustWatch. <a href="https://www.themoviedb.org/${t}/${id}/watch?locale=${REGION}" target="_blank" rel="noopener">Ver todas las opciones</a></div>`;
   c.querySelector('.estados').onclick=e=>{const b=e.target.closest('button[data-e]');if(b)cambiarEstado(k,b.dataset.e,it)};
   if(mias.length)enlacesDirectos(d,t)}
+
+/* ---------- PERSONAS (actores, directores) ---------- */
+const DEPTO={Acting:'Interpretación',Directing:'Dirección',Writing:'Guion',Production:'Producción',Sound:'Música',Camera:'Fotografía',Editing:'Montaje',Creator:'Creación'};
+const iniciales=n=>esc((n||'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase());
+function tarjetaPersona(x){
+  return`<button class="per" data-persona="${x.id}">${x.profile_path?`<img loading="lazy" src="${IMG}w185${x.profile_path}" alt="">`:`<i>${iniciales(x.name)}</i>`}${esc(x.name)}<em>${esc(DEPTO[x.known_for_department]||'')}</em></button>`}
+let PTAB={};
+async function pintarPersona(id){
+  const k='p:'+id;fichaK=k;const c=$('#fichaC');
+  c.innerHTML=`<div class="pcab"><i></i><div><h2>Cargando…</h2></div></div>`;
+  let d;
+  try{d=await api('/person/'+id,{append_to_response:'combined_credits'})}
+  catch(e){if(fichaK===k)c.querySelector('h2').textContent=errorTexto(e);return}
+  if(fichaK!==k)return;
+  if(!d.biography){try{const en=await api('/person/'+id,{language:'en-US'});d.biography=en.biography}catch(e){}}
+  if(fichaK!==k)return;
+  const cc=d.combined_credits||{};
+  const util=x=>(x.media_type==='movie'||x.media_type==='tv')&&x.poster_path&&!(x.genre_ids||[]).some(g=>[10763,10764,10767].includes(g));
+  const dedup=a=>{const v=new Set();return a.filter(x=>{const kk=x.media_type+':'+x.id;if(v.has(kk))return false;v.add(kk);return true})};
+  const actua=dedup((cc.cast||[]).filter(x=>util(x)&&!/^(self|himself|herself|s[ií] mism[oa]|él mismo|ella misma|narrator|narrador)/i.test(x.character||''))).sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+  const dirige=dedup((cc.crew||[]).filter(x=>util(x)&&['Director','Creator'].includes(x.job))).sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+  const grupos=[['dir','Como director/a',dirige],['act','Como intérprete',actua]].filter(g=>g[2].length);
+  if(d.known_for_department==='Acting')grupos.reverse();
+  let tab=PTAB[id]&&grupos.some(g=>g[0]===PTAB[id])?PTAB[id]:(grupos[0]||[])[0];
+  const nac=[d.birthday?new Date(d.birthday+'T12:00').getFullYear():'',d.place_of_birth||''].filter(Boolean).join(' · ');
+  c.innerHTML=`<div class="pcab">${d.profile_path?`<img src="${IMG}w185${d.profile_path}" alt="">`:`<i>${iniciales(d.name)}</i>`}
+    <div><h2>${esc(d.name)}</h2><div class="meta mut small" style="margin-top:4px">${esc(DEPTO[d.known_for_department]||'')}${nac?' · '+esc(nac):''}</div></div></div>
+    ${d.biography?`<div class="bloque"><div class="bio" id="pBio">${esc(d.biography)}</div></div>`:''}
+    ${grupos.length>1?`<div class="seg" id="pTab" style="margin-top:16px">${grupos.map(g=>`<button data-g="${g[0]}" class="${g[0]===tab?'on':''}">${g[1]} <span class="n">${g[2].length}</span></button>`).join('')}</div>`:''}
+    <div id="pObras" style="margin-top:${grupos.length>1?6:16}px"><div class="cargando">Mirando en qué plataforma está cada título…</div></div>
+    <div class="fuente">Datos de TMDB y JustWatch.</div>`;
+  const bio=$('#pBio');if(bio)bio.onclick=()=>bio.classList.toggle('abierta');
+  const tb=$('#pTab');if(tb)tb.onclick=e=>{const b=e.target.closest('button');if(!b)return;PTAB[id]=b.dataset.g;tab=b.dataset.g;tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pintarObras()};
+  async function pintarObras(){
+    const g=grupos.find(x=>x[0]===tab);const el=$('#pObras');
+    if(!g){el.innerHTML='<div class="vacio">No hay títulos.</div>';return}
+    const its=g[2].slice(0,80).map(x=>norm(x));
+    const disp=await enLotes(its,it=>dondeEsta(clave(it)),8);
+    if(fichaK!==k||tab!==g[0])return;
+    const mias=[],otras=[];
+    its.forEach((it,i)=>((disp[i]||[]).some(id=>misIds().includes(id))?mias:otras).push(it));
+    el.innerHTML=(mias.length?`<div class="seccion">En tus plataformas · ${mias.length}</div><div class="rej">${mias.map(it=>tarjeta(it)).join('')}</div>`:'<div class="vacio">Ahora mismo no hay nada suyo en tus plataformas.</div>')
+      +(otras.length?`<div class="seccion" style="margin-top:20px">Fuera de tus plataformas</div><div class="rej" id="pOtras">${otras.map(it=>tarjeta(it)).join('')}</div>`:'');
+    el.querySelectorAll('#pOtras .pc').forEach(b=>b.classList.add('fuera'))}
+  pintarObras()}
+// Hace las consultas de pocas en pocas para no saturar
+async function enLotes(arr,fn,n){const out=new Array(arr.length);let i=0;
+  await Promise.all(Array.from({length:Math.min(n,arr.length)},async()=>{while(i<arr.length){const j=i++;out[j]=await fn(arr[j])}}));return out}
 
 /* ---------- Abrir la app oficial ---------- */
 // Enlaces directos al título (cuando se conocen) o, si no, al buscador de cada app
@@ -635,12 +710,13 @@ function cerrarCapa(id,desdeHistoria){
   const el=$('#'+id);if(!el.classList.contains('ver'))return;el.classList.remove('ver');
   const i=pila.indexOf(id);if(i>=0)pila.splice(i,1);
   if(!pila.length)document.body.style.overflow='';
-  if(id==='ficha'){fichaK='';if(VISTA==='lista')VISTAS.lista();else if(VISTA==='explorar'&&EX.ocultar)ocultarVistasEnPantalla()}
+  if(id==='ficha'){fichaK='';FHIST=[];if(VISTA==='lista')VISTAS.lista();else if(VISTA==='explorar'&&EX.ocultar)ocultarVistasEnPantalla()}
   if(!desdeHistoria&&history.state&&history.state.capa===id)history.back()}
 function ocultarVistasEnPantalla(){document.querySelectorAll('#exRej .pc').forEach(b=>{if(LISTAS.vist[b.dataset.k])b.remove()})}
 window.addEventListener('popstate',()=>{const ult=pila[pila.length-1];if(ult)cerrarCapa(ult,true)});
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-cerrar]');if(c){cerrarCapa(c.dataset.cerrar);return}
+  const per=e.target.closest('[data-persona]');if(per){e.preventDefault();abrirPersona(per.dataset.persona);return}
   const p=e.target.closest('.pc[data-k]');if(p)abrirFicha(p.dataset.k)});
 // Deslizar hacia abajo desde arriba del todo cierra la ficha
 (()=>{let y0=null;const f=$('#ficha');
