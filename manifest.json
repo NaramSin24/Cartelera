@@ -1,6 +1,6 @@
 {
-  "name": "Cartelera",
-  "short_name": "Cartelera",
+  "name": "La Cartelera de Vic",
+  "short_name": "Cartelera de Vic",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

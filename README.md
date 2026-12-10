@@ -1,4 +1,4 @@
-# Cartelera
+# La Cartelera de Vic
 
 Catálogo de mis plataformas de streaming en un solo sitio. Al tocar una película o serie salta a la app oficial (Netflix, Prime Video, HBO Max, Movistar Plus+, Apple TV) para verla allí, y el avance se queda guardado en cada plataforma.
 
