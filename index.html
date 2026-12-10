@@ -65,10 +65,10 @@ nav.tabs button.on{color:var(--ac)}
 .pc .po .sin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:12px;color:var(--mut)}
 .pc-t{display:block;font-size:12.5px;font-weight:600;line-height:1.25;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc-m{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
-.pc .marca{position:absolute;top:6px;right:6px;min-width:24px;height:24px;border-radius:12px;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;padding:0 6px}
+.pc .marca{position:absolute;top:6px;left:6px;min-width:24px;height:24px;border-radius:12px;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;padding:0 6px}
 .pc .marca.v{color:var(--ok)}.pc .marca.p{color:var(--ac)}.pc .marca.w{color:#7fb8ff}
-.pc .logos{position:absolute;left:5px;bottom:5px;display:flex;gap:3px}
-.pc .logos img{width:22px;height:22px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.pc .logos{position:absolute;top:5px;right:5px;display:flex;flex-direction:column;gap:3px}
+.pc .logos img{width:22px;height:22px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.7)}
 .pc .ep{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.9));font-size:11px;font-weight:700;padding:18px 6px 6px;color:#fff}
 .pc.fuera .po{opacity:.45}
 
@@ -288,16 +288,18 @@ async function dondeEsta(k){
     const p=[...new Set([...(es.flatrate||[]),...(es.ads||[]),...(es.free||[])].map(x=>x.provider_id))];
     DONDE[k]={t:Date.now(),p};guardarDondeLuego();return p}catch(e){return null}}
 let tDonde;function guardarDondeLuego(){clearTimeout(tDonde);tDonde=setTimeout(()=>{podarDonde();LS.set('donde',DONDE)},800)}
-/* Pone los logos de tus plataformas en las carátulas que ya están en pantalla */
-async function marcarDisponibles(cont,atenuar=false){
-  const btns=[...cont.querySelectorAll('.pc[data-k]:not([data-dz])')];
-  const cola=btns.slice();
-  const trabajar=async()=>{while(cola.length){const b=cola.shift();b.dataset.dz=1;
-    const p=await dondeEsta(b.dataset.k);if(!p)continue;
-    const mias=p.filter(id=>misIds().includes(id));
-    if(mias.length){const d=document.createElement('span');d.className='logos';d.innerHTML=mias.slice(0,3).map(id=>`<img src="${logo(id)}" alt="">`).join('');b.querySelector('.po').appendChild(d)}
-    else if(atenuar)b.classList.add('fuera')}};
-  await Promise.all([trabajar(),trabajar(),trabajar(),trabajar()])}
+/* Logo de la plataforma en la esquina de cada carátula.
+   Se mira solo cuando la carátula aparece en pantalla, de pocas en pocas, y se recuerda 3 días. */
+const colaDz=[];let activosDz=0;
+const obsDz=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){obsDz.unobserve(e.target);colaDz.push(e.target)}bombearDz()},{rootMargin:'250px'});
+function bombearDz(){while(activosDz<6&&colaDz.length){const b=colaDz.shift();if(!b.isConnected)continue;activosDz++;ponerLogos(b).finally(()=>{activosDz--;bombearDz()})}}
+async function ponerLogos(b){
+  const p=await dondeEsta(b.dataset.k);if(!p||!b.isConnected)return;
+  const mias=misIds().filter(id=>p.includes(id));
+  const po=b.querySelector('.po'),viejo=po.querySelector('.logos');if(viejo)viejo.remove();
+  if(mias.length){const d=document.createElement('span');d.className='logos';d.innerHTML=mias.slice(0,3).map(id=>`<img src="${logo(id)}" alt="${esc(nombreCorto(id))}">`).join('');po.appendChild(d)}
+  else if(b.closest('[data-atenuar]'))b.classList.add('fuera')}
+new MutationObserver(()=>{document.querySelectorAll('.pc[data-k]:not([data-dz])').forEach(b=>{b.dataset.dz=1;obsDz.observe(b)})}).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- Carátulas ---------- */
 function tarjeta(it,extra=''){
@@ -495,8 +497,7 @@ async function buscar(q){
     if(g!==bGen)return;
     const mias=[],otras=[];
     its.forEach((it,i)=>{const p=(disp[i]||[]).filter(id=>misIds().includes(id));(p.length?mias:otras).push({it,p})});
-    const logos=p=>p.length?`<span class="logos">${p.slice(0,3).map(id=>`<img src="${logo(id)}" alt="">`).join('')}</span>`:'';
-    r.innerHTML=(mias.length?`<div class="seccion">En tus plataformas</div><div class="rej">${mias.map(o=>tarjeta(o.it,logos(o.p))).join('')}</div>`:'<div class="vacio">Nada de esto está ahora en tus plataformas.</div>')
+    r.innerHTML=(mias.length?`<div class="seccion">En tus plataformas</div><div class="rej">${mias.map(o=>tarjeta(o.it)).join('')}</div>`:'<div class="vacio">Nada de esto está ahora en tus plataformas.</div>')
       +(otras.length?`<div class="seccion" style="margin-top:20px">Fuera de tus plataformas</div><div class="rej" id="bOtras">${otras.map(o=>tarjeta(o.it)).join('')}</div>`:'');
     r.querySelectorAll('#bOtras .pc').forEach(b=>b.classList.add('fuera'));
   }catch(e){if(g===bGen)r.innerHTML=`<div class="vacio">${esc(errorTexto(e))}</div>`}}
@@ -515,7 +516,7 @@ VISTAS.lista=function(){
   if(!its.length){c.innerHTML=`<div class="vacio">${{pend:'Aún no tienes nada pendiente. Abre una película o serie y pulsa «Pendiente».',viendo:'Marca como «Viendo» las series que sigues: en Inicio te avisará de los capítulos nuevos.',vist:'Lo que marques como visto aparecerá aquí y dejará de salirte en Inicio y Explorar.'}[LTAB]}</div>`;return}
   its.forEach(it=>ITEMS.set(clave(it),{...it,...(ITEMS.get(clave(it))||{})}));
   c.innerHTML=`<div class="rej">${its.map(it=>tarjeta(it)).join('')}</div>`;
-  if(LTAB!=='vist')marcarDisponibles(c,true)};
+  if(LTAB!=='vist')c.firstElementChild.dataset.atenuar=1};
 
 /* ---------- FICHA ---------- */
 let fichaK='';
@@ -573,10 +574,9 @@ async function abrirFicha(k){
     ${direc.length?`<div class="small mut" style="margin-top:10px">${t==='movie'?'Dirección':'Creada por'}: ${esc(direc.slice(0,3).join(', '))}</div>`:''}</div>
   ${trailer?`<div class="bloque"><a class="trailer" href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>Ver tráiler${trailer.iso_639_1==='es'?'':' (en inglés)'}</a></div>`:''}
   ${reparto.length?`<div class="bloque"><h3 style="margin-bottom:10px">Reparto</h3><div class="reparto">${reparto.map(p=>`<div>${p.profile_path?`<img loading="lazy" src="${IMG}w185${p.profile_path}" alt="">`:'<i></i>'}${esc(p.name)}<em>${esc(p.character||'')}</em></div>`).join('')}</div></div>`:''}
-  ${recs.length?`<div id="fRecs">${fila('Si te gusta, prueba','',recs.map(x=>tarjeta(x)).join(''))}</div>`:''}
+  ${recs.length?`<div id="fRecs" data-atenuar>${fila('Si te gusta, prueba','',recs.map(x=>tarjeta(x)).join(''))}</div>`:''}
   <div class="fuente">Datos de TMDB y JustWatch. <a href="https://www.themoviedb.org/${t}/${id}/watch?locale=${REGION}" target="_blank" rel="noopener">Ver todas las opciones</a></div>`;
   c.querySelector('.estados').onclick=e=>{const b=e.target.closest('button[data-e]');if(b)cambiarEstado(k,b.dataset.e,it)};
-  const recEl=$('#fRecs');if(recEl)marcarDisponibles(recEl,true);
   if(mias.length)enlacesDirectos(d,t)}
 
 /* ---------- Abrir la app oficial ---------- */
